@@ -1,7 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import cookieparser from 'cookie-parser';
-import authRoute from './routes/authRoute.js';
+// import authRoute from './routes/authRoute.js';
+// import authRoute from './routes/authRoute.js';
 
 const app = express();
 

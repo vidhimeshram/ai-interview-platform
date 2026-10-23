@@ -142,48 +142,59 @@ export const logoutUser = async (req, res) => {
         };
 
         //update profile
-        export const updateProfile = async (req, res) =>{
-            try{
+       export const updateProfile = async (req, res) => {
+    try {
+        const { name, bio, skills, github, Linkedin, profilePicture } = req.body;
 
-            
-            const { name, bio, skills, github, Linkedin, profilePicture } = req.body;
-            
-            //logged in user
-            const user = await User.findById(req.user._id);
-            if(!user){
-                return res.status(404).json({
-                    success:false,
-                    message:"User not found",
-                });
-
-            }
-            //updte field
-            user.name = name || user.name;
-            user.bio = bio || user.bio;
-            user.skills = skills || user.skills;
-            user.github = github || user.github;
-            user.Linkedin = Linkedin || user.Linkedin;
-
-            if(skills){
-                user.skills = skills.split(",").map(skill => skill.trim());
-
-            }
-
-            //save
-            await user.save();
-            return res.status(200).json({
-                success: true,
-                message: "Profile updated successfully",
-                user: user
-            });
-
-        }catch(error){
-            return res.status(500).json({
+        const user = await User.findById(req.user._id);
+        if (!user) {
+            return res.status(404).json({
                 success: false,
-                message: error.message
+                message: "User not found",
             });
         }
+
+        // sirf wahi fields update hongi jo request mein aayi hain
+        if (name !== undefined) user.name = name;
+        if (bio !== undefined) user.bio = bio;
+        if (github !== undefined) user.github = github;
+        if (Linkedin !== undefined) user.Linkedin = Linkedin;
+        if (profilePicture !== undefined) user.profilePicture = profilePicture;
+
+        // skills array bhi chalega ("react,node" string bhi chalega)
+        if (skills !== undefined) {
+            user.skills = Array.isArray(skills)
+                ? skills
+                : String(skills).split(",").map((s) => s.trim()).filter(Boolean);
+        }
+
+        await user.save();
+
+        // password bhejna nahi hai, isliye sirf safe fields
+        return res.status(200).json({
+            success: true,
+            message: "Profile updated successfully",
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                bio: user.bio,
+                skills: user.skills,
+                github: user.github,
+                Linkedin: user.Linkedin,
+                profilePicture: user.profilePicture,
+                isVerified: user.isVerified,
+                createdAt: user.createdAt,
+            },
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
     }
+};
 
     //change password
     export const changePassword = async (req, res) => {

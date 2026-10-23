@@ -46,14 +46,17 @@ const interviewSchema = new mongoose.Schema(
     status:{
         type:String,
         required:true,
-        enum:["pending", "comleted","inprogress"],
+        enum:["pending", "completed","inprogress"],
         default:"pending",
     },
     score:{
-
+        type:Number,
+        min:0,
+        max:100
     },
     feedback:{
-
+        type:String,
+        
     },
     createdAt:{
         type:Date,

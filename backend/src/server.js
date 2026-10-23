@@ -6,6 +6,7 @@ import connectDB from './config/db.js';
 import interviewRoutes from './routes/interviewRoute.js';
 import interviewQuestionRoutes from "./routes/interviewQuestionRoutes.js";
 import authRoute from "./routes/authRoute.js";
+import interviewFlowRoutes from "./routes/interviewFlowRoutes.js";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -18,6 +19,7 @@ dotenv.config({ path: path.join(__dirname, '../../.env') });
 app.use("/api/auth", authRoute);
 app.use('/api/interviews', interviewRoutes);
 app.use("/api/questions", interviewQuestionRoutes);
+app.use("/api/interview-flows", interviewFlowRoutes);
 
 const PORT = process.env.PORT || 3000;
 
