@@ -1,22 +1,17 @@
-import Router from "express";
+import express from "express";
+
 import { protect } from "../middleware/authMiddleware.js";
-import * as interviewController from "../controllers/interviewController.js";
 
-const router = Router();
+import {
+    createQuestion,
+    getInterviewQuestions,
+    generateQuestions
+} from "../controllers/interviewQuestionController.js";
 
-// Create interview
-router.post("/", protect, interviewController.createInterview);
+const router = express.Router();
 
-// Get my interviews
-router.get("/my-interviews", protect, interviewController.getMyInterviews);
-
-// Get interview by ID
-router.get("/:id", protect, interviewController.getInterviewById);
-
-// Update interview
-router.put("/:id", protect, interviewController.updateInterview);
-
-// Delete interview
-router.delete("/:id", protect, interviewController.deleteInterview);
+router.post("/", protect, createQuestion);
+router.post("/generate/:interviewId", protect, generateQuestions);
+router.get("/:interviewId", protect, getInterviewQuestions);
 
 export default router;

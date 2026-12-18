@@ -2,6 +2,7 @@ import Interview from "../models/interviewModel.js";
 
 // CREATE INTERVIEW
 export const createInterview = async (req, res) => {
+      console.log("createInterview called"); 
     try {
         const { title, company, role, experienceLevel, difficulty, techStack, numberOfQuestions } = req.body;
         const interview = await Interview.create({

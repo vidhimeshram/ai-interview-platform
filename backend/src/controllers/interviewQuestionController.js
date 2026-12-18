@@ -1,5 +1,6 @@
 import Question from "../models/questionModel.js";
 import Interview from "../models/interviewModel.js";
+import { generateInterviewQuestions } from "../services/aiQuestionService.js";
 
 // CREATE QUESTION
 export const createQuestion = async (req, res) => {
@@ -77,6 +78,60 @@ export const getInterviewQuestions = async (req, res) => {
             success: true,
             count: questions.length,
             questions
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+// GENERATE QUESTIONS WITH AI  (NEW)
+export const generateQuestions = async (req, res) => {
+    try {
+        const { interviewId } = req.params;
+
+        const interview = await Interview.findOne({
+            _id: interviewId,
+            createdBy: req.user._id
+        });
+        if (!interview) {
+            return res.status(404).json({
+                success: false,
+                message: "Interview not found"
+            });
+        }
+
+        // Don't generate twice
+        const existing = await Question.countDocuments({ interview: interviewId });
+        if (existing > 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Questions already generated"
+            });
+        }
+
+        // Ask the AI for questions
+        const generated = await generateInterviewQuestions(interview);
+
+        // Save them to MongoDB
+        const docs = await Question.insertMany(
+            generated.slice(0, interview.numberOfQuestions).map((q, i) => ({
+                interview: interviewId,
+                questionText: q.questionText,
+                type: ["Technical", "Behavioral", "Coding"].includes(q.type) ? q.type : "Technical",
+                topic: q.topic || "",
+                difficulty: ["Easy", "Medium", "Hard"].includes(q.difficulty) ? q.difficulty : "Medium",
+                order: i + 1
+            }))
+        );
+
+        return res.status(201).json({
+            success: true,
+            count: docs.length,
+            questions: docs
         });
 
     } catch (error) {
