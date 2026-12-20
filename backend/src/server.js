@@ -95,6 +95,11 @@ const __dirname = path.dirname(__filename);
 // Load .env from the project root (where MONGO_URI and PORT are defined)
 dotenv.config({ path: path.join(__dirname, '../../.env') });
 
+app.use((req, res, next) => {
+    console.log(req.method, req.originalUrl);
+    next();
+});
+
 // routes
 app.use("/api/auth", authRoute);
 app.use("/api/interviews", interviewFlowRoutes);

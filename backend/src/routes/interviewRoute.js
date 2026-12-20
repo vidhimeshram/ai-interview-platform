@@ -1,17 +1,19 @@
 import express from "express";
-
 import { protect } from "../middleware/authMiddleware.js";
-
 import {
-    createQuestion,
-    getInterviewQuestions,
-    generateQuestions
-} from "../controllers/interviewQuestionController.js";
+    createInterview,
+    getMyInterviews,
+    getInterviewById,
+    updateInterview,
+    deleteInterview,
+} from "../controllers/interviewController.js";
 
 const router = express.Router();
 
-router.post("/", protect, createQuestion);
-router.post("/generate/:interviewId", protect, generateQuestions);
-router.get("/:interviewId", protect, getInterviewQuestions);
+router.post("/", protect, createInterview);
+router.get("/my-interviews", protect, getMyInterviews);
+router.get("/:id", protect, getInterviewById);
+router.put("/:id", protect, updateInterview);
+router.delete("/:id", protect, deleteInterview);
 
 export default router;

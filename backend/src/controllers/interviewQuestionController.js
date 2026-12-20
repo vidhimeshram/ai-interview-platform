@@ -92,6 +92,8 @@ export const getInterviewQuestions = async (req, res) => {
 export const generateQuestions = async (req, res) => {
     try {
         const { interviewId } = req.params;
+        console.log(`Generating questions for interview: ${interviewId}`);
+        
 
         const interview = await Interview.findOne({
             _id: interviewId,
